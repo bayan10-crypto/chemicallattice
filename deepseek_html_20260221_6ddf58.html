@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Кристалдық тор түрлері — 3 бет</title>
+  <style>
+    :root{
+      --bg1:#071321;
+      --bg2:#071a2e;
+      --card:#0b243b;
+      --card2:#0f2f4d;
+      --text:#e8f2ff;
+      --muted:#a9c3de;
+      --accent:#42d3ff;
+      --accent2:#7bffb2;
+      --warn:#ffd166;
+      --bad:#ff4d6d;
+      --good:#2ef7a1;
+      --line:rgba(255,255,255,.10);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 20% 15%, rgba(66,211,255,.20), transparent 55%),
+        radial-gradient(1000px 600px at 80% 25%, rgba(123,255,178,.14), transparent 55%),
+        radial-gradient(900px 600px at 50% 90%, rgba(255,209,102,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+
+    /* subtle chemistry background */
+    .chem-bg{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.35;
+      background-image:
+        radial-gradient(circle at 12% 28%, rgba(66,211,255,.22) 0 2px, transparent 3px),
+        radial-gradient(circle at 20% 52%, rgba(123,255,178,.18) 0 2px, transparent 3px),
+        radial-gradient(circle at 74% 18%, rgba(66,211,255,.18) 0 2px, transparent 3px),
+        radial-gradient(circle at 68% 62%, rgba(123,255,178,.16) 0 2px, transparent 3px),
+        radial-gradient(circle at 42% 76%, rgba(255,209,102,.16) 0 2px, transparent 3px),
+        linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(255,255,255,.06) 1px, transparent 1px);
+      background-size:
+        380px 260px,
+        420px 280px,
+        460px 300px,
+        520px 340px,
+        560px 360px,
+        120px 120px,
+        120px 120px;
+      filter: blur(.2px);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(7,19,33,.55);
+      border-bottom:1px solid var(--line);
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:16px 16px;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      justify-content:space-between;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:220px;
+    }
+
+    .logo{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      background:
+        radial-gradient(circle at 35% 35%, rgba(66,211,255,.85), rgba(66,211,255,.2) 55%, transparent 60%),
+        radial-gradient(circle at 70% 65%, rgba(123,255,178,.75), rgba(123,255,178,.18) 55%, transparent 62%),
+        linear-gradient(135deg, rgba(255,255,255,.15), rgba(255,255,255,0));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before, .logo:after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      border-radius:50%;
+      border:1px dashed rgba(255,255,255,.20);
+      transform: rotate(18deg);
+    }
+    .logo:after{
+      inset:-25%;
+      transform: rotate(-22deg);
+      border-style: solid;
+      border-color: rgba(255,255,255,.08);
+    }
+
+    .title h1{
+      font-size:16px;
+      margin:0;
+      letter-spacing:.2px;
+      line-height:1.1;
+    }
+    .title p{
+      margin:2px 0 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    nav{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .tab{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(15,47,77,.35);
+      color:var(--text);
+      text-decoration:none;
+      font-size:13px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+      cursor:pointer;
+    }
+    .tab:hover{ transform: translateY(-1px); border-color: rgba(66,211,255,.35); }
+    .tab.active{
+      background: linear-gradient(135deg, rgba(66,211,255,.28), rgba(123,255,178,.14));
+      border-color: rgba(66,211,255,.55);
+      box-shadow: 0 10px 22px rgba(66,211,255,.10);
+    }
+
+    main{ padding: 22px 0 40px; }
+    .grid{
+      display:grid;
+      gap:16px;
+    }
+    @media (min-width:900px){
+      .grid.cols-2{ grid-template-columns: 1.15fr .85fr; }
+      .grid.cols-3{ grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(11,36,59,.92), rgba(15,47,77,.82));
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute;
+      top:-80px; right:-80px;
+      width:180px; height:180px;
+      background: radial-gradient(circle, rgba(66,211,255,.22), transparent 60%);
+      filter: blur(1px);
+    }
+
+    h2{
+      margin:0 0 10px 0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    h3{
+      margin:0 0 8px 0;
+      font-size:15px;
+      letter-spacing:.2px;
+      color: #eaf6ff;
+    }
+    p{ margin:0 0 10px 0; color:var(--text); }
+    .muted{ color: var(--muted); }
+    .chiprow{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+    .chip{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.18);
+      color: rgba(232,242,255,.95);
+    }
+    .badge{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(66,211,255,.14);
+      color: var(--text);
+      display:inline-block;
+    }
+
+    .list{
+      margin:10px 0 0 0;
+      padding:0 0 0 18px;
+      color:var(--text);
+    }
+    .list li{ margin:8px 0; }
+    .note{
+      margin-top:10px;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,209,102,.08);
+      color: rgba(255,247,225,.95);
+    }
+
+    .btnrow{ display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    button{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.18);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      font-size:13px;
+    }
+    button:hover{ transform: translateY(-1px); border-color: rgba(66,211,255,.45); }
+    button.primary{
+      background: linear-gradient(135deg, rgba(66,211,255,.26), rgba(123,255,178,.14));
+      border-color: rgba(66,211,255,.55);
+    }
+    button.danger{
+      background: rgba(255,77,109,.14);
+      border-color: rgba(255,77,109,.45);
+    }
+
+    /* Matching table */
+    .match-grid{
+      display:grid;
+      gap:10px;
+    }
+    @media (min-width:900px){
+      .match-grid{ grid-template-columns: 1fr 1fr; }
+    }
+    .match-item{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+    }
+    .match-item .idx{
+      width:28px;
+      height:28px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      font-family:var(--mono);
+      font-size:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(66,211,255,.10);
+      flex: 0 0 auto;
+    }
+    .match-item .content{ flex: 1 1 auto; }
+    .match-item label{ display:block; font-size:13px; }
+    select{
+      width:100%;
+      margin-top:8px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.16);
+      background: rgba(7,19,33,.65);
+      color: var(--text);
+      outline:none;
+    }
+    .result{
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.16);
+    }
+    .ok{ color: var(--good); font-weight:600; }
+    .bad{ color: var(--bad); font-weight:600; }
+
+    /* Quiz */
+    .q{
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.12);
+      margin-bottom:10px;
+    }
+    .q h4{
+      margin:0 0 10px;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .opt{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(15,47,77,.18);
+      margin:8px 0;
+      cursor:pointer;
+      user-select:none;
+    }
+    .opt input{ margin-top:2px; }
+    .footer{
+      margin-top:18px;
+      color: var(--muted);
+      font-size:12px;
+      text-align:center;
+    }
+
+    /* "pages" */
+    section.page{ display:none; }
+    section.page.active{ display:block; }
+
+    .mini-table{
+      width:100%;
+      border-collapse:collapse;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.10);
+      margin-top:10px;
+    }
+    .mini-table th, .mini-table td{
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      text-align:left;
+      font-size:13px;
+      color:var(--text);
+      vertical-align:top;
+    }
+    .mini-table th{ color:#eaf6ff; background: rgba(66,211,255,.08); }
+    .mini-table tr:last-child td{ border-bottom:none; }
+  </style>
+</head>
+
+<body>
+  <div class="chem-bg" aria-hidden="true"></div>
+
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="title">
+            <h1>Кристалдық тор түрлері</h1>
+            <p>Химиялық дизайн • 8-сынып деңгейі • 3 бет</p>
+          </div>
+        </div>
+
+        <nav aria-label="Навигация">
+          <a class="tab" href="#home" data-page="home">1) Сипаттама</a>
+          <a class="tab" href="#match" data-page="match">2) Сәйкестендіру</a>
+          <a class="tab" href="#quiz" data-page="quiz">3) Тест (10)</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- PAGE 1 -->
+    <section id="page-home" class="page active">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Жалпы сипаттама</h2>
+          <p class="muted">
+            Кристалдық тор — қатты заттағы бөлшектердің (ион, атом, молекула) кеңістікте белгілі
+            тәртіппен орналасуы. Тор түрі заттың балқу температурасына, қаттылығына, электрөткізгіштігіне және ерігіштігіне әсер етеді.
+          </p>
+
+          <div class="chiprow">
+            <span class="chip">иондық</span>
+            <span class="chip">атомдық (ковалентті)</span>
+            <span class="chip">металдық</span>
+            <span class="chip">молекулалық</span>
+          </div>
+
+          <div class="note">
+            <b>Есте сақта:</b> тор түрін анықтау үшін “тор түйіндерінде не тұр?” және “оларды қандай байланыс ұстап тұр?” деген сұрақтар маңызды.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Түрлерінің қысқаша белгілері</h2>
+          <table class="mini-table" role="table" aria-label="Кристалдық тор түрлері">
+            <thead>
+              <tr>
+                <th>Тор түрі</th>
+                <th>Түйіндер</th>
+                <th>Негізгі қасиет</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge">Иондық</span></td>
+                <td>Катион + анион</td>
+                <td>Қатты, морт; көбісі суда ериді; балқымасы/ерітіндісі ток өткізеді</td>
+              </tr>
+              <tr>
+                <td><span class="badge">Атомдық</span></td>
+                <td>Атомдар</td>
+                <td>Өте қатты; жоғары балқу; көбіне ток өткізбейді (графит — ерекше)</td>
+              </tr>
+              <tr>
+                <td><span class="badge">Металдық</span></td>
+                <td>Металл атомдары/катиондары + “еркін электрондар”</td>
+                <td>Ток/жылуды жақсы өткізеді; иілімді, созылғыш</td>
+              </tr>
+              <tr>
+                <td><span class="badge">Молекулалық</span></td>
+                <td>Молекулалар</td>
+                <td>Төмен балқу; жұмсақ/ұшқыш; ток өткізбейді</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="muted" style="margin-top:10px">
+            Мысалдар: NaCl (иондық), алмаз/SiO₂ (атомдық), Cu/Fe (металдық), I₂/мұз (молекулалық).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid cols-3" style="margin-top:16px">
+        <div class="card">
+          <h3>Иондық тор</h3>
+          <ul class="list">
+            <li>Түйіндерінде иондар орналасады.</li>
+            <li>Электростатикалық тартылыс күштері әсер етеді.</li>
+            <li>Балқымасы мен ерітіндісі электр тогын өткізеді.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Атомдық (ковалентті) тор</h3>
+          <ul class="list">
+            <li>Барлық кристалл — “бір үлкен молекула” сияқты.</li>
+            <li>Ковалентті байланыс өте берік.</li>
+            <li>Көпшілігі өте қатты және жоғары температурада балқиды.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Молекулалық тор</h3>
+          <ul class="list">
+            <li>Молекулалар арасында әлсіз тартылыстар (ван-дер-Ваальс, сутектік) болады.</li>
+            <li>Төмен балқу, жиі ұшқыш.</li>
+            <li>Электр тогын өткізбейді.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer">Навигацияны жоғарыдан таңдаңыз: “Сәйкестендіру” немесе “Тест”.</div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section id="page-match" class="page">
+      <div class="grid cols-2">
+        <div class="card">
+          <h2>Сәйкестендіру тапсырмасы (күрделі деңгей, 8-сынып)</h2>
+          <p class="muted">
+            Төмендегі сипаттамалардың әрқайсысы қандай кристалдық торға тән екенін таңдаңыз.
+            Кейбір торлар бірнеше рет қайталануы мүмкін.
+          </p>
+
+          <div class="match-grid" id="matchGrid"></div>
+
+          <div class="btnrow">
+            <button class="primary" id="checkMatchBtn">Тексеру</button>
+            <button id="resetMatchBtn">Тазалау</button>
+          </div>
+
+          <div class="result" id="matchResult" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <h2>Көмек: “логика”</h2>
+          <ul class="list">
+            <li><b>Ток өткізгіштік:</b> металдық (қатты күйде де), иондық (тек балқығанда/ерітіндіде).</li>
+            <li><b>Өте жоғары балқу, аса қатты:</b> атомдық (алмаз, SiO₂).</li>
+            <li><b>Төмен балқу, ұшқыш:</b> молекулалық (йод, құрғақ мұз, нафталин).</li>
+            <li><b>Морт, кристалл оңай үгітіледі:</b> иондыққа жиі тән.</li>
+          </ul>
+
+          <div class="note">
+            <b>Кеңес:</b> “тор түйінінде не тұр?” деген сұраққа жауап беріп көр:
+            иондар ма, атомдар ма, әлде молекулалар ма?
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">Сәйкестендіруден кейін 3-беттегі тестті орындап көріңіз.</div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section id="page-quiz" class="page">
+      <div class="card">
+        <h2>Тест тапсырмасы (10 сұрақ)</h2>
+        <p class="muted">
+          Әр сұраққа бір дұрыс жауап. Соңында “Нәтижені шығару” батырмасын басыңыз.
+        </p>
+
+        <div id="quizRoot"></div>
+
+        <div class="btnrow">
+          <button class="primary" id="gradeQuizBtn">Нәтижені шығару</button>
+          <button class="danger" id="resetQuizBtn">Қайта бастау</button>
+        </div>
+
+        <div class="result" id="quizResult" aria-live="polite"></div>
+      </div>
+
+      <div class="footer">© Оқу мақсатында. Бір HTML файл ішінде 3 “бет”.</div>
+    </section>
+
+  </main>
+
+  <script>
+    // ---------- Simple router (hash-based) ----------
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    const pages = {
+      home: document.getElementById("page-home"),
+      match: document.getElementById("page-match"),
+      quiz: document.getElementById("page-quiz"),
+    };
+
+    function setActivePage(pageKey){
+      Object.entries(pages).forEach(([k, el])=>{
+        el.classList.toggle("active", k === pageKey);
+      });
+      tabs.forEach(t => t.classList.toggle("active", t.dataset.page === pageKey));
+    }
+
+    function route(){
+      const key = (location.hash || "#home").replace("#","");
+      setActivePage(pages[key] ? key : "home");
+    }
+    window.addEventListener("hashchange", route);
+    route();
+
+    // ---------- PAGE 2: Matching task ----------
+    const latticeOptions = [
+      { value:"", label:"— Таңдаңыз —" },
+      { value:"ionic", label:"Иондық тор" },
+      { value:"covalent", label:"Атомдық (ковалентті) тор" },
+      { value:"metallic", label:"Металдық тор" },
+      { value:"molecular", label:"Молекулалық тор" },
+    ];
+
+    const matchItems = [
+      {
+        text: "Балқыған күйінде электр тогын өткізеді, бірақ қатты күйінде өткізбейді.",
+        answer: "ionic",
+        hint: "Иондар тек еркін қозғалғанда ток өткізеді."
+      },
+      {
+        text: "Өте жоғары балқу температурасы және аса қатты (мысалы, алмаз).",
+        answer: "covalent",
+        hint: "Ковалентті байланыстар бүкіл торға тараған."
+      },
+      {
+        text: "Қатты күйінде де электр тогын жақсы өткізеді және иілімді.",
+        answer: "metallic",
+        hint: "Еркін электрондар."
+      },
+      {
+        text: "Төмен балқу температурасы, жиі ұшқыш (мысалы, йод немесе нафталин).",
+        answer: "molecular",
+        hint: "Молекулалар арасындағы тартылыс әлсіз."
+      },
+      {
+        text: "Кристалл соққыдан оңай морт сынады (иондар қабаттары ығысқанда тебілу болады).",
+        answer: "ionic",
+        hint: "Иондық кристалдардың “морттығы”."
+      },
+      {
+        text: "Көпшілігі суда еріп, ерітіндісі электр тогын өткізеді.",
+        answer: "ionic",
+        hint: "Электролиттер."
+      },
+      {
+        text: "Жоғары жылуөткізгіштік және металл жылтыры байқалады.",
+        answer: "metallic",
+        hint: "Металдық байланыс."
+      },
+      {
+        text: "Көпшілігі ерімейді, ток өткізбейді; тор түйіндерінде атомдар орналасқан (SiO₂ — кварц).",
+        answer: "covalent",
+        hint: "Тор — атомдардан тұрады."
+      }
+    ];
+
+    const matchGrid = document.getElementById("matchGrid");
+    const matchResult = document.getElementById("matchResult");
+    const matchState = new Array(matchItems.length).fill("");
+
+    function buildMatch(){
+      matchGrid.innerHTML = "";
+      matchItems.forEach((item, i)=>{
+        const box = document.createElement("div");
+        box.className = "match-item";
+        box.innerHTML = `
+          <div class="idx">${i+1}</div>
+          <div class="content">
+            <label><b>Сипаттама:</b> ${item.text}</label>
+            <select aria-label="Сәйкестендіру таңдауы ${i+1}" data-i="${i}">
+              ${latticeOptions.map(o => `<option value="${o.value}">${o.label}</option>`).join("")}
+            </select>
+            <div class="muted" style="margin-top:8px;font-size:12px">
+              <span style="font-family:var(--mono)">hint:</span> ${item.hint}
+            </div>
+          </div>
+        `;
+        matchGrid.appendChild(box);
+      });
+
+      matchGrid.querySelectorAll("select").forEach(sel=>{
+        sel.addEventListener("change", (e)=>{
+          const i = Number(e.target.dataset.i);
+          matchState[i] = e.target.value;
+        });
+      });
+
+      matchResult.innerHTML = `Дайын болғанда <b>“Тексеру”</b> басыңыз.`;
+    }
+
+    function resetMatch(){
+      matchState.fill("");
+      buildMatch();
+    }
+
+    function checkMatch(){
+      let correct = 0;
+      let answered = 0;
+
+      matchGrid.querySelectorAll("select").forEach((sel, i)=>{
+        const val = sel.value;
+        if(val) answered++;
+        const ok = val === matchItems[i].answer;
+
+        // style feedback
+        sel.style.borderColor = ok ? "rgba(46,247,161,.65)" : (val ? "rgba(255,77,109,.65)" : "rgba(255,255,255,.16)");
+        sel.style.background = ok ? "rgba(46,247,161,.08)" : (val ? "rgba(255,77,109,.08)" : "rgba(7,19,33,.65)");
+
+        if(ok) correct++;
+      });
+
+      const total = matchItems.length;
+
+      let msg = "";
+      if(answered < total){
+        msg += `<span class="bad">Ескерту:</span> ${total} тапсырманың ${total - answered}-і таңдалмаған.<br/>`;
+      }
+      msg += `Нәтиже: <b>${correct} / ${total}</b> дұрыс. `;
+
+      if(correct === total){
+        msg += `<span class="ok">Керемет! Барлығы дұрыс ✅</span>`;
+      }else if(correct >= 6){
+        msg += `<span class="ok">Жақсы деңгей 👍</span>`;
+      }else{
+        msg += `<span class="bad">Қайталап көріңіз 🙂</span>`;
+      }
+
+      matchResult.innerHTML = msg;
+    }
+
+    document.getElementById("checkMatchBtn").addEventListener("click", checkMatch);
+    document.getElementById("resetMatchBtn").addEventListener("click", resetMatch);
+    buildMatch();
+
+    // ---------- PAGE 3: Quiz ----------
+    const quizQuestions = [
+      {
+        q: "1) Иондық кристалдық тордың түйіндерінде не орналасады?",
+        options: ["Молекулалар", "Иондар", "Атомдар", "Еркін электрондар ғана"],
+        a: 1
+      },
+      {
+        q: "2) Металдардың электр тогын жақсы өткізуінің негізгі себебі:",
+        options: ["Молекулалардың жеңіл қозғалысы", "Иондардың суда еруі", "Еркін электрондардың болуы", "Сутектік байланыстардың көп болуы"],
+        a: 2
+      },
+      {
+        q: "3) Төмен балқу температурасы көбіне қай торға тән?",
+        options: ["Атомдық (ковалентті)", "Иондық", "Металдық", "Молекулалық"],
+        a: 3
+      },
+      {
+        q: "4) NaCl (ас тұзы) қандай тор түзеді?",
+        options: ["Иондық", "Молекулалық", "Металдық", "Атомдық (ковалентті)"],
+        a: 0
+      },
+      {
+        q: "5) Алмаздың өте қатты және жоғары балқитыны қай себептен?",
+        options: ["Әлсіз ван-дер-Ваальс күштері", "Ковалентті байланыстардың тор бойына тарауы", "Еркін электрондардың көп болуы", "Иондардың қабаттасуы"],
+        a: 1
+      },
+      {
+        q: "6) Иондық кристалдардың морт сынғыштығын түсіндіретін құбылыс:",
+        options: ["Еркін электрондар жарықты шағылыстырады", "Қабаттар ығысқанда бірдей зарядтар жақындап тебіледі", "Молекулалар ұшып кетеді", "Сутектік байланыстар күшейеді"],
+        a: 1
+      },
+      {
+        q: "7) Қатты күйінде де, балқығанда да электр тогын жақсы өткізетін заттар тобы:",
+        options: ["Металдар", "Қанттар", "Көптеген тұздар (қатты күйде)", "Йод кристалы"],
+        a: 0
+      },
+      {
+        q: "8) Мұз (H₂O қатты күйі) қай торға жатады (мектеп деңгейінде)?",
+        options: ["Молекулалық", "Иондық", "Металдық", "Атомдық"],
+        a: 0
+      },
+      {
+        q: "9) Кремний(IV) оксиді SiO₂ (кварц) көбіне қандай тор түзеді?",
+        options: ["Металдық", "Атомдық (ковалентті)", "Молекулалық", "Иондық"],
+        a: 1
+      },
+      {
+        q: "10) Иондық қосылыстың ерітіндісі неге ток өткізеді?",
+        options: ["Ерітіндіде иондар еркін қозғалады", "Молекулалар электрон береді", "Тек температура әсер етеді", "Сутектік байланыс ток өткізеді"],
+        a: 0
+      }
+    ];
+
+    const quizRoot = document.getElementById("quizRoot");
+    const quizResult = document.getElementById("quizResult");
+
+    function buildQuiz(){
+      quizRoot.innerHTML = "";
+      quizQuestions.forEach((item, qi)=>{
+        const box = document.createElement("div");
+        box.className = "q";
+        box.innerHTML = `
+          <h4>${item.q}</h4>
+          ${item.options.map((opt, oi)=>`
+            <label class="opt">
+              <input type="radio" name="q${qi}" value="${oi}" />
+              <span>${opt}</span>
+            </label>
+          `).join("")}
+        `;
+        quizRoot.appendChild(box);
+      });
+      quizResult.innerHTML = `Дайын болғанда <b>“Нәтижені шығару”</b> басыңыз.`;
+    }
+
+    function gradeQuiz(){
+      let correct = 0;
+      let answered = 0;
+
+      quizQuestions.forEach((item, qi)=>{
+        const sel = quizRoot.querySelector(`input[name="q${qi}"]:checked`);
+        const qBox = quizRoot.children[qi];
+        const opts = Array.from(qBox.querySelectorAll(".opt"));
+
+        // reset styles
+        opts.forEach(o=>{
+          o.style.borderColor = "rgba(255,255,255,.10)";
+          o.style.background = "rgba(15,47,77,.18)";
+        });
+
+        if(sel){
+          answered++;
+          const chosen = Number(sel.value);
+          if(chosen === item.a) correct++;
+
+          // mark correct option
+          const correctLabel = opts[item.a];
+          correctLabel.style.borderColor = "rgba(46,247,161,.55)";
+          correctLabel.style.background = "rgba(46,247,161,.10)";
+
+          // mark wrong chosen if needed
+          if(chosen !== item.a){
+            const chosenLabel = opts[chosen];
+            chosenLabel.style.borderColor = "rgba(255,77,109,.55)";
+            chosenLabel.style.background = "rgba(255,77,109,.10)";
+          }
+        }
+      });
+
+      const total = quizQuestions.length;
+      let msg = "";
+      if(answered < total){
+        msg += `<span class="bad">Ескерту:</span> ${total} сұрақтың ${total-answered}-іне жауап берілмеген.<br/>`;
+      }
+
+      const pct = Math.round((correct/total)*100);
+      msg += `Нәтиже: <b>${correct} / ${total}</b> (${pct}%) — `;
+
+      if(pct >= 90) msg += `<span class="ok">Өте жақсы ✅</span>`;
+      else if(pct >= 70) msg += `<span class="ok">Жақсы 👍</span>`;
+      else if(pct >= 50) msg += `<span style="color:var(--warn);font-weight:600">Орташа 🙂</span>`;
+      else msg += `<span class="bad">Қайталау керек 🔁</span>`;
+
+      quizResult.innerHTML = msg;
+    }
+
+    function resetQuiz(){
+      buildQuiz();
+    }
+
+    document.getElementById("gradeQuizBtn").addEventListener("click", gradeQuiz);
+    document.getElementById("resetQuizBtn").addEventListener("click", resetQuiz);
+    buildQuiz();
+  </script>
+</body>
+</html>
